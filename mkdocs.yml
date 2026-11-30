@@ -1,0 +1,91 @@
+site_name: Prozessleittechnik mit fabelica
+site_url: https://fab21-hochschule-dusseldorf.github.io/plt-lecture-fabelica/
+site_description: >-
+  Übungen zur Vorlesung Prozessleittechnik (HS Düsseldorf): Anlagen, Regelkreise und Aktorik aus
+  dem Skript als Modelle zum Simulieren, Bedienen und Linearisieren in fabelica.
+
+# .html-Seiten statt Verzeichnis-URLs: die Seite läuft auch von file:// (offline, als Paket)
+use_directory_urls: false
+
+theme:
+  name: material
+  language: de
+  # keine Google Fonts: keine Anfrage an Dritte (scripts/check-docs.py prüft die gebaute Seite)
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: deep orange
+      toggle: { icon: material/weather-night, name: Dunkel }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: deep orange
+      toggle: { icon: material/weather-sunny, name: Hell }
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+# offline: Suche auch von file://; privacy: der Such-Shim wird beim Bauen geholt und von der
+# Seite selbst ausgeliefert (keine Anfrage an ein CDN beim Lesen)
+plugins:
+  - search:
+      lang: de
+  - offline
+  - privacy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.keys
+  - pymdownx.arithmatex:
+      generic: true
+
+# KaTeX 0.16.11 (MIT) liegt bei der Seite: docs/assets/katex/
+extra_javascript:
+  - javascripts/katex.js
+  - assets/katex/katex.min.js
+  - assets/katex/contrib/auto-render.min.js
+extra_css:
+  - assets/katex/katex.min.css
+
+# die Szenen spielen die Bilder aus fabelica ab; sie sind keine Seiten
+exclude_docs: |
+  /scenes/
+
+nav:
+  - Start: index.md
+  - fabelica kurz: fabelica.md
+  - Thermodynamik:
+      - 3-Wege-Mischventil: thermo/mischventil.md
+      - "Wärmeübertrager: Datenblatt und k-Wert": thermo/waermetauscher.md
+      - "Plattenwärmeübertrager: Auslegung und Regelung": thermo/plattenwaermetauscher.md
+      - Verdichter: thermo/verdichter.md
+      - Wärmepumpe: thermo/waermepumpe.md
+      - Heißdampf-Anlage: thermo/heissdampf.md
+      - Rührkesselreaktor mit exothermer Reaktion: thermo/cstr.md
+  - Regelungstechnik:
+      - PT1-Glied am Behälter: regelung/pt1-behaelter.md
+      - Reglerauslegung: regelung/reglerauslegung.md
+      - Zweipunktregler: regelung/zweipunktregler.md
+      - Hausheizung mit Störgrößenaufschaltung: regelung/hausheizung.md
+      - Störgrößenaufschaltung: regelung/stoergroessenaufschaltung.md
+      - Kaskadenregelung: regelung/kaskade.md
+      - Split-Range-Regelung: regelung/split-range.md
+      - Totzeit und Smith-Prädiktor: regelung/totzeit.md
+      - Sensordynamik: regelung/sensordynamik.md
+  - Aktorik:
+      - Ventil und Anlagenkennlinie: aktorik/ventil.md
+      - Pumpe: aktorik/pumpe.md
+  - Labor:
+      - "Praktikum: Füllstandsregelung": labor/fuellstand.md
+      - "Praktikum: Modellprädiktive Regelung auf der SPS": labor/mpc-sps.md

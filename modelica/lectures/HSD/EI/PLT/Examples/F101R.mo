@@ -1,0 +1,33 @@
+within lectures.HSD.EI.PLT.Examples;
+model F101R "Förderband mit Smith-Prädiktor (Lösung zu F101): der Regler FIC101 sieht die Waage, korrigiert um ein Modell der Strecke, so dass er die Strecke ohne Totzeit regelt; Aufgabe, 20 s Band und Bandwaage wie in F101"
+  Fabelica.Interfaces.RealInput FIC101_SP(unit = "t/h", start = 100, min = 0, max = 200) "Sollwert des Massenstroms in t/h" annotation(Placement(transformation(origin = {-115, 0}, extent = {{-2, -2}, {2, 2}})));
+  Modelica.Blocks.Continuous.LimPID fic101(controllerType = Modelica.Blocks.Types.SimpleController.PI, k = 0.5, Ti = 4, yMax = 100, yMin = 0, initType = Modelica.Blocks.Types.Init.InitialState, xi_start = 50/fic101.k) "Mengenregler: PI, eingestellt wie ohne Totzeit; sein Ausgang die Stellung der Aufgabe in %" annotation(Placement(transformation(origin = {-90, 0}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Continuous.FirstOrder feeder(k = 2, T = 4, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 100) "Schüttgutaufgabe (Dosierschnecke): 2 t/h je % Stellung, sie folgt mit T = 4 s" annotation(Placement(transformation(origin = {-60, 0}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Interfaces.RealInput Z_AUFGABE(unit = "t/h", start = 0, min = -50, max = 50) "Störung der Aufgabe in t/h (das Schüttgut fließt schlechter: negativ)" annotation(Placement(transformation(origin = {-55, -20}, extent = {{-2, -2}, {2, 2}})));
+  Modelica.Blocks.Math.Add aufgabe "Massenstrom an der Aufgabe: Dosierung und Störung" annotation(Placement(transformation(origin = {-30, 0}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Interfaces.RealOutput F_AUFGABE(unit = "t/h") "Massenstrom an der Aufgabe in t/h (in der Anlage nicht gemessen)" annotation(Placement(transformation(origin = {-5, 25}, extent = {{-2, -2}, {2, 2}})));
+  Modelica.Blocks.Nonlinear.FixedDelay belt(delayTime = 30/1.5) "Band: 30 m von der Aufgabe bis zur Bandwaage bei 1,5 m/s, die Totzeit 20 s" annotation(Placement(transformation(origin = {10, 0}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Continuous.FirstOrder scale(T = 2, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 100) "Bandwaage: Belastung mal Bandgeschwindigkeit, gefiltert mit T = 2 s" annotation(Placement(transformation(origin = {40, 0}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Interfaces.RealOutput FI101_PV(unit = "t/h") "Massenstrom an der Bandwaage in t/h" annotation(Placement(transformation(origin = {85, 0}, extent = {{-2, -2}, {2, 2}})));
+  Modelica.Blocks.Continuous.FirstOrder modelFeeder(k = 2, T = 4, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 100) "Modell der Aufgabe (im Regler)" annotation(Placement(transformation(origin = {-60, -45}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Continuous.FirstOrder modelScale(T = 2, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 100) "Modell der Waage (im Regler): mit dem der Aufgabe das totzeitfreie Streckenmodell, sein Ausgang y_p" annotation(Placement(transformation(origin = {-25, -45}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Nonlinear.FixedDelay modelBelt(delayTime = 20) "Modell der Totzeit (im Regler), sein Ausgang y_m: die Waage, wie das Modell sie erwartet" annotation(Placement(transformation(origin = {15, -45}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Math.Add3 smith(k1 = 1, k2 = -1, k3 = 1) "Rückführung des Smith-Prädiktors: y - y_m + y_p" annotation(Placement(transformation(origin = {70, -35}, extent = {{-10, -10}, {10, 10}})));
+equation
+  connect(FIC101_SP, fic101.u_s) annotation(Line(points = {{-115, 0}, {-102, 0}}, color = {37, 99, 235}));
+  connect(fic101.y, feeder.u) annotation(Line(points = {{-79, 0}, {-72, 0}}, color = {37, 99, 235}));
+  connect(feeder.y, aufgabe.u1) annotation(Line(points = {{-49, 0}, {-45, 0}, {-45, 6}, {-42, 6}}, color = {37, 99, 235}));
+  connect(Z_AUFGABE, aufgabe.u2) annotation(Line(points = {{-55, -20}, {-47, -20}, {-47, -6}, {-42, -6}}, color = {37, 99, 235}));
+  connect(aufgabe.y, belt.u) annotation(Line(points = {{-19, 0}, {-2, 0}}, color = {37, 99, 235}));
+  connect(aufgabe.y, F_AUFGABE) annotation(Line(points = {{-19, 0}, {-14, 0}, {-14, 25}, {-5, 25}}, color = {37, 99, 235}));
+  connect(belt.y, scale.u) annotation(Line(points = {{21, 0}, {28, 0}}, color = {37, 99, 235}));
+  connect(scale.y, FI101_PV) annotation(Line(points = {{51, 0}, {85, 0}}, color = {37, 99, 235}));
+  connect(fic101.y, modelFeeder.u) annotation(Line(points = {{-79, 0}, {-76, 0}, {-76, -45}, {-72, -45}}, color = {37, 99, 235}));
+  connect(modelFeeder.y, modelScale.u) annotation(Line(points = {{-49, -45}, {-37, -45}}, color = {37, 99, 235}));
+  connect(modelScale.y, modelBelt.u) annotation(Line(points = {{-14, -45}, {3, -45}}, color = {37, 99, 235}));
+  connect(scale.y, smith.u1) annotation(Line(points = {{51, 0}, {58, 0}, {58, -27}}, color = {37, 99, 235}));
+  connect(modelBelt.y, smith.u2) annotation(Line(points = {{26, -45}, {40, -45}, {40, -35}, {58, -35}}, color = {37, 99, 235}));
+  connect(modelScale.y, smith.u3) annotation(Line(points = {{-14, -45}, {-8, -45}, {-8, -63}, {50, -63}, {50, -43}, {58, -43}}, color = {37, 99, 235}));
+  connect(smith.y, fic101.u_m) annotation(Line(points = {{81, -35}, {88, -35}, {88, -75}, {-90, -75}, {-90, -12}}, color = {37, 99, 235}), __fabelica(analysis = "loop"));
+  annotation(experiment(StopTime = 600, Interval = 0.5));
+end F101R;

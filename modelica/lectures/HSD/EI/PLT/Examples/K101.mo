@@ -1,0 +1,33 @@
+within lectures.HSD.EI.PLT.Examples;
+model K101 "Verdichter K101: Luft aus der Umgebung (1 bar, 20 degC) über die Messstelle FT101, verdichtet in K101 auf das Druckluftnetz (5 bar), dahinter die Messstelle FT/TT/PT102; die Drehzahl als Eingang, die Wellenleistung als Ausgang"
+  inner Modelica.Fluid.System system "Schwerkraft, Umgebung: für Modelica.Fluid" annotation(Placement(transformation(origin = {-100, 66}, extent = {{-4, -4}, {4, 4}})));
+  Fabelica.Process.Net.PressureBoundary inlet(Pressure = 1, Temperature = 20, redeclare package Medium = Modelica.Media.Air.DryAirNasa) "Ansaugung: Umgebungsluft, 1 bar, 20 degC" annotation(Placement(transformation(origin = {-100, 20}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Net.NetMedium air(redeclare package Medium = Modelica.Media.Air.DryAirNasa) "Trockene Luft (ideales Gas, cp(T) nach NASA)" annotation(Placement(transformation(origin = {-85, 42}, extent = {{-6, -6}, {6, 6}})));
+  Fabelica.Process.Measurements.MeasuringPoint fm101(redeclare package Medium = Modelica.Media.Air.DryAirNasa) annotation(Placement(transformation(origin = {-65, 20}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.FlowIndicator fi101(Unit = Fabelica.Process.Measurements.FlowUnit.g_s) annotation(Placement(transformation(origin = {-65, 50}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Pumps.Compressor k101(ShutoffPressure = 6, NominalPressure = 4, NominalVolumeFlow = 0.006, PolytropicExponent = 1.4, redeclare package Medium = Modelica.Media.Air.DryAirNasa) "Verdichter: 6 bar Druckerhöhung ohne Förderung, 4 bar bei 0,006 m3/s (Normzustand); Polytropenexponent 1,4" annotation(Placement(transformation(origin = {-25, 20}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.MeasuringPoint fm102(redeclare package Medium = Modelica.Media.Air.DryAirNasa) annotation(Placement(transformation(origin = {15, 20}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.TemperatureIndicator ti102 annotation(Placement(transformation(origin = {15, 50}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.PressureIndicator pi102 annotation(Placement(transformation(origin = {62, 50}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Net.PressureBoundary net(Pressure = 5, Temperature = 20, redeclare package Medium = Modelica.Media.Air.DryAirNasa) "Druckluftnetz, 5 bar" annotation(Placement(transformation(origin = {95, 20}, extent = {{10, -10}, {-10, 10}})));
+  Fabelica.Interfaces.RealInput K101_N(start = 100, min = 0, max = 100) "Drehzahl von K101 in %" annotation(Placement(transformation(origin = {-25, 42}, extent = {{-2, -2}, {2, 2}}, rotation = -90)));
+  Fabelica.Interfaces.RealOutput JI101_PV(unit = "kW") "Wellenleistung von K101 in kW: Massenstrom mal Enthalpieerhöhung" annotation(Placement(transformation(origin = {-6, 4}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealOutput FI101_PV "Massenstrom in g/s" annotation(Placement(transformation(origin = {-46, 54}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealOutput TI102_PV "Temperatur hinter K101 in degC" annotation(Placement(transformation(origin = {34, 54}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealOutput PI102_PV "Druck hinter K101 in bar" annotation(Placement(transformation(origin = {81, 54}, extent = {{-2, -2}, {2, 2}})));
+equation
+  connect(inlet.A, fm101.A) annotation(Line(points = {{-90, 20}, {-75, 20}}, color = {168, 123, 0}, thickness = 1));
+  connect(air.A, inlet.A) annotation(Line(points = {{-85, 36}, {-85, 20}, {-90, 20}}, color = {168, 123, 0}, thickness = 1));
+  connect(fm101.B, k101.A) annotation(Line(points = {{-55, 20}, {-35, 20}}, color = {168, 123, 0}, thickness = 1));
+  connect(k101.B, fm102.A) annotation(Line(points = {{-15, 20}, {5, 20}}, color = {168, 123, 0}, thickness = 1));
+  connect(fm102.B, net.A) annotation(Line(points = {{25, 20}, {85, 20}}, color = {168, 123, 0}, thickness = 1));
+  connect(fm101.Measure, fi101.Measure) annotation(Line(points = {{-65, 24}, {-65, 40}}, color = {37, 99, 235}));
+  connect(fi101.PV, FI101_PV) annotation(Line(points = {{-54, 54}, {-46, 54}}, color = {37, 99, 235}));
+  connect(fm102.Measure, ti102.Measure) annotation(Line(points = {{15, 24}, {15, 40}}, color = {37, 99, 235}));
+  connect(fm102.Measure, pi102.Measure) annotation(Line(points = {{15, 24}, {15, 32}, {62, 32}, {62, 40}}, color = {37, 99, 235}));
+  connect(ti102.PV, TI102_PV) annotation(Line(points = {{26, 54}, {34, 54}}, color = {37, 99, 235}));
+  connect(pi102.PV, PI102_PV) annotation(Line(points = {{73, 54}, {81, 54}}, color = {37, 99, 235}));
+  connect(k101.P, JI101_PV) annotation(Line(points = {{-25, 10}, {-25, 4}, {-6, 4}}, color = {37, 99, 235}));
+  connect(K101_N, k101.Speed) annotation(Line(points = {{-25, 42}, {-25, 30}}, color = {37, 99, 235}));
+  annotation(experiment(StopTime = 60, Interval = 0.1));
+end K101;

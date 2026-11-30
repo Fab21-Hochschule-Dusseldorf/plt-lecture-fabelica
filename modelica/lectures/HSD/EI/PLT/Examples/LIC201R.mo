@@ -1,0 +1,30 @@
+within lectures.HSD.EI.PLT.Examples;
+model LIC201R "Füllstandsregelung LIC201 mit modellprädiktivem Regler (Praktikum: Modellprädiktive Regelung auf der SPS, Lösung der Aufgaben 2 und 3): der LinearMPC lic201, sein Modell die Linearisierung der Strecke LIC201 bei 13 % Ventilstellung (1,39 m), stellt das Zulaufventil V201; Sollwert und Störgröße von Hand"
+  inner Modelica.Fluid.System system "Schwerkraft, Umgebung: für Modelica.Fluid" annotation(Placement(transformation(origin = {-125, -95}, extent = {{-4, -4}, {4, 4}})));
+  Fabelica.Process.Net.NetMedium water(redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Wasser" annotation(Placement(transformation(origin = {110, -70}, extent = {{-6, -6}, {6, 6}})));
+  Fabelica.Process.Net.PressureBoundary feed(Pressure = 3, Temperature = 20, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Zulauf, 3 bar" annotation(Placement(transformation(origin = {-110, -60}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Valves.ControlValve v201(Kvs = 20, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Zulaufventil V201, Stellglied von LIC201" annotation(Placement(transformation(origin = {-80, -60}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Vessels.StorageTank t201(Volume = 2, ShellLength = 2, NumberOfPorts = 2, PortHeights = {1.5, 0}, LevelStart = 50, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Behälter T201: 2 m hoch, 1 m2 Grundfläche, offen; Zulauf in 1,5 m Höhe, Ablauf am Boden; Start bei 1 m" annotation(Placement(transformation(origin = {-30, -70}, extent = {{-20, -20}, {20, 20}})));
+  Fabelica.Process.Measurements.LevelIndicator lt201 "Füllstand in m" annotation(Placement(transformation(origin = {20, -70}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Valves.ControlValve v202(Kvs = 20, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Ablaufventil V202: seine Stellung ist die Störgröße" annotation(Placement(transformation(origin = {40, -100}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Net.PressureBoundary sink(Pressure = 1, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Ablauf in die Umgebung, 1 bar" annotation(Placement(transformation(origin = {80, -100}, extent = {{10, -10}, {-10, 10}})));
+  Fabelica.Automation.Predictive.LinearMPC lic201(States = 1, A = [-0.000368408], B = {7.87374e-5}, C = {1}, D = 0, U0 = 13, Y0 = 1.38984, Ts = 2, Horizon = 60) "Modellprädiktiver Füllstandsregler: Modell dV/dt = -0,000368 V + 7,87e-5 (u - 13), Zyklus 2 s, Horizont 60 s" annotation(Placement(transformation(origin = {-60, 10}, extent = {{16, -10}, {-16, 10}})));
+  Fabelica.Interfaces.RealInput LIC201_SP(start = 1, min = 0, max = 2) "Sollwert des Füllstands in m" annotation(Placement(transformation(origin = {-20, 14}, extent = {{2, -2}, {-2, 2}})));
+  Fabelica.Interfaces.RealInput V202_Y(start = 50, min = 0, max = 100) "Stellung des Ablaufventils V202 in % (Störgröße)" annotation(Placement(transformation(origin = {40, -78}, extent = {{-2, -2}, {2, 2}}, rotation = -90)));
+  Fabelica.Interfaces.RealOutput LT201_PV "Füllstand in m" annotation(Placement(transformation(origin = {60, -66}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealOutput V201_Y "Stellung des Zulaufventils V201 in % (Stellgröße)" annotation(Placement(transformation(origin = {-100, 10}, extent = {{2, -2}, {-2, 2}})));
+equation
+  connect(feed.A, v201.A) annotation(Line(points = {{-100, -60}, {-90, -60}}, color = {168, 123, 0}, thickness = 1));
+  connect(v201.B, t201.N[1]) annotation(Line(points = {{-70, -60}, {-50, -60}, {-50, -61}, {-48, -61}}, color = {168, 123, 0}, thickness = 1));
+  connect(t201.N[2], v202.A) annotation(Line(points = {{-48, -88}, {-50, -88}, {-50, -100}, {30, -100}}, color = {168, 123, 0}, thickness = 1));
+  connect(v202.B, sink.A) annotation(Line(points = {{50, -100}, {70, -100}}, color = {168, 123, 0}, thickness = 1));
+  connect(water.A, sink.A) annotation(Line(points = {{110, -76}, {110, -112}, {66, -112}, {66, -100}, {70, -100}}, color = {168, 123, 0}, thickness = 1));
+  connect(t201.M[1], lt201.Measure) annotation(Line(points = {{-12, -88}, {20, -88}, {20, -80}}, color = {37, 99, 235}));
+  connect(LIC201_SP, lic201.SP) annotation(Line(points = {{-20, 14}, {-42.375, 14}}, color = {37, 99, 235}));
+  connect(lt201.PV, lic201.PV) annotation(Line(points = {{31, -66}, {36, -66}, {36, 6}, {-42.375, 6}}, color = {37, 99, 235}));
+  connect(lic201.Y, v201.Position) annotation(Line(points = {{-77.625, 10}, {-80, 10}, {-80, -52}}, color = {37, 99, 235}));
+  connect(lic201.Y, V201_Y) annotation(Line(points = {{-77.625, 10}, {-100, 10}}, color = {37, 99, 235}));
+  connect(V202_Y, v202.Position) annotation(Line(points = {{40, -78}, {40, -92}}, color = {37, 99, 235}));
+  connect(lt201.PV, LT201_PV) annotation(Line(points = {{31, -66}, {60, -66}}, color = {37, 99, 235}));
+  annotation(experiment(StopTime = 720, Interval = 1));
+end LIC201R;

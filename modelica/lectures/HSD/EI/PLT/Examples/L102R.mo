@@ -1,0 +1,37 @@
+within lectures.HSD.EI.PLT.Examples;
+model L102R "Füllstandsregelung L102 mit Vorfilter und Vorsteuerung (Lösung der Erweiterung): der Sollwert über das Vorfilter VF102 (PT1, 30 s) an den PI-Regler LIC102; die Vorsteuerung VS102, die Umkehrung der Strecke, addiert ihre Stellgröße zu der des Reglers; das Ablaufventil V102 ist die Störung"
+  inner Modelica.Fluid.System system "Schwerkraft, Umgebung: für Modelica.Fluid" annotation(Placement(transformation(origin = {-100, 66}, extent = {{-4, -4}, {4, 4}})));
+  Fabelica.Process.Net.PressureBoundary feed(Pressure = 3, Temperature = 20, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Zulauf, 3 bar" annotation(Placement(transformation(origin = {-100, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Valves.ControlValve v101(Kvs = 10, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Zulaufventil, Stellglied des Reglers" annotation(Placement(transformation(origin = {-70, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Vessels.StorageTank tank(Volume = 1, ShellLength = 2, NumberOfPorts = 2, PortHeights = {1.8, 0}, LevelStart = 50, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Behälter: 2 m hoch, Querschnitt 0,5 m2; Zulauf oben bei 1,8 m, Ablauf am Boden" annotation(Placement(transformation(origin = {-20, 21}, extent = {{-20, -20}, {20, 20}})));
+  Fabelica.Process.Measurements.LevelIndicator lt102 "Füllstand in m" annotation(Placement(transformation(origin = {12, 13}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Continuous.FirstOrder lt102_d(T = 10, initType = Modelica.Blocks.Types.Init.SteadyState) "Dämpfung des Messumformers: PT1, 10 s" annotation(Placement(transformation(origin = {40, 17}, extent = {{-6, -6}, {6, 6}})));
+  Modelica.Blocks.Continuous.LimPID lic102(controllerType = Modelica.Blocks.Types.SimpleController.PI, k = 500, Ti = 200, yMax = 100, yMin = 0, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 11.03) "Füllstandsregler: PI" annotation(Placement(transformation(origin = {-40, 80}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
+  Fabelica.Process.Valves.ControlValve v102(Kvs = 10, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Ablaufventil: seine Stellung die Störung" annotation(Placement(transformation(origin = {35, -30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Net.PressureBoundary sink(Pressure = 1, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Ablauf ins Freie, 1 bar" annotation(Placement(transformation(origin = {85, -30}, extent = {{10, -10}, {-10, 10}})));
+  Fabelica.Process.Net.NetMedium water(redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Wasser" annotation(Placement(transformation(origin = {65, -18}, extent = {{-6, -6}, {6, 6}})));
+  Modelica.Blocks.Continuous.FirstOrder vf102(T = 30, initType = Modelica.Blocks.Types.Init.SteadyState) "Vorfilter: PT1, 30 s" annotation(Placement(transformation(origin = {-12, 80}, extent = {{6, -6}, {-6, 6}})));
+  Modelica.Blocks.Continuous.TransferFunction vs102(b = {12700, 0}, a = {30, 1}, initType = Modelica.Blocks.Types.Init.SteadyState) "Vorsteuerung: Umkehrung der Strecke (integrierend, 7,87e-5 m/(s %)) mal Tiefpass 30 s, in %" annotation(Placement(transformation(origin = {0, 60}, extent = {{6, -6}, {-6, 6}})));
+  Modelica.Blocks.Math.Add add102 "Stellgröße: Regler plus Vorsteuerung, in %" annotation(Placement(transformation(origin = {-63.4, 80}, extent = {{6, -6}, {-6, 6}})));
+  Fabelica.Interfaces.RealInput LIC102_SP(start = 1, min = 0.1, max = 1.8) "Sollwert des Füllstands in m" annotation(Placement(transformation(origin = {25, 80}, extent = {{-2, -2}, {2, 2}}, rotation = 180)));
+  Fabelica.Interfaces.RealInput V102_Y(start = 50, min = 0, max = 100) "Stellung des Ablaufventils in %: die Störung" annotation(Placement(transformation(origin = {35, -10}, extent = {{-2, -2}, {2, 2}}, rotation = -90)));
+  Fabelica.Interfaces.RealOutput LT102_PV "Füllstand, gemessen (gedämpft), in m" annotation(Placement(transformation(origin = {62, 17}, extent = {{-2, -2}, {2, 2}})));
+equation
+  connect(feed.A, v101.A) annotation(Line(points = {{-90, 30}, {-80, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(v101.B, tank.N[1]) annotation(Line(points = {{-60, 30}, {-38, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(tank.N[2], v102.A) annotation(Line(points = {{-38, 3}, {-38, -30}, {25, -30}}, color = {168, 123, 0}, thickness = 1));
+  connect(v102.B, sink.A) annotation(Line(points = {{45, -30}, {75, -30}}, color = {168, 123, 0}, thickness = 1));
+  connect(water.A, sink.A) annotation(Line(points = {{65, -24}, {65, -30}, {75, -30}}, color = {168, 123, 0}, thickness = 1));
+  connect(tank.M[1], lt102.Measure) annotation(Line(points = {{-2, 3}, {12, 3}}, color = {37, 99, 235}));
+  connect(lt102.PV, lt102_d.u) annotation(Line(points = {{23, 17}, {32.8, 17}}, color = {37, 99, 235}));
+  connect(lt102_d.y, LT102_PV) annotation(Line(points = {{46.6, 17}, {62, 17}}, color = {37, 99, 235}));
+  connect(LIC102_SP, vf102.u) annotation(Line(points = {{25, 80}, {-4.8, 80}}, color = {37, 99, 235}));
+  connect(vf102.y, lic102.u_s) annotation(Line(points = {{-18.6, 80}, {-28, 80}}, color = {37, 99, 235}));
+  connect(LIC102_SP, vs102.u) annotation(Line(points = {{25, 80}, {14, 80}, {14, 60}, {7.2, 60}}, color = {37, 99, 235}));
+  connect(vs102.y, add102.u2) annotation(Line(points = {{-6.6, 60}, {-53.5, 60}, {-53.5, 76.4}, {-56.2, 76.4}}, color = {37, 99, 235}));
+  connect(lic102.y, add102.u1) annotation(Line(points = {{-51, 80}, {-53.5, 80}, {-53.5, 83.6}, {-56.2, 83.6}}, color = {37, 99, 235}));
+  connect(lt102_d.y, lic102.u_m) annotation(Line(points = {{46.6, 17}, {52, 17}, {52, 100}, {-40, 100}, {-40, 92}}, color = {37, 99, 235}), __fabelica(analysis = "out"));
+  connect(add102.y, v101.Position) annotation(Line(points = {{-70, 80}, {-70, 38}}, color = {37, 99, 235}), __fabelica(analysis = "loop"));
+  connect(V102_Y, v102.Position) annotation(Line(points = {{35, -10}, {35, -22}}, color = {37, 99, 235}));
+  annotation(experiment(StopTime = 1800, Interval = 0.5));
+end L102R;

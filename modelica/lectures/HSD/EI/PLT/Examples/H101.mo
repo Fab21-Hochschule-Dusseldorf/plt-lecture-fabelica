@@ -1,0 +1,31 @@
+within lectures.HSD.EI.PLT.Examples;
+model H101 "Raumheizung H101 mit Zweipunktregler TIC101: ein Heizkörper (2 kW, elektrisch, mit eigener Wärmekapazität) heizt den Raum, der über seine Hülle Wärme an die Außenluft verliert; der Regler schaltet die Heizung unter Sollwert minus halber Hysterese ein, über Sollwert plus halber Hysterese aus"
+  Modelica.Blocks.Logical.OnOffController tic101(bandwidth = 1) "Zweipunktregler: Hysterese 1 K, also ±0,5 K um den Sollwert" annotation(Placement(transformation(origin = {-40, 30}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Math.BooleanToReal h101(realTrue = 2000, realFalse = 0) "Heizung: ein 2000 W, aus 0 W" annotation(Placement(transformation(origin = {-12, 30}, extent = {{-8, -8}, {8, 8}})));
+  Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow heat "Elektrische Heizleistung in den Heizkörper" annotation(Placement(transformation(origin = {15, 30}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Thermal.HeatTransfer.Components.HeatCapacitor radiator(C = 20000, T(start = 295.15, fixed = true)) "Heizkörper: Wärmekapazität 20 kJ/K" annotation(Placement(transformation(origin = {35, 50}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Thermal.HeatTransfer.Components.ThermalConductor transfer(G = 50) "Wärmeübergang Heizkörper an den Raum: 50 W/K" annotation(Placement(transformation(origin = {52, 30}, extent = {{-7, -7}, {7, 7}})));
+  Modelica.Thermal.HeatTransfer.Components.HeatCapacitor room(C = 500000, T(start = 295.15, fixed = true)) "Raum mit Möbeln und Innenflächen: Wärmekapazität 500 kJ/K" annotation(Placement(transformation(origin = {70, 50}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Thermal.HeatTransfer.Components.ThermalConductor wall(G = 50) "Raumhülle: Wärmeverlust 50 W/K an die Außenluft" annotation(Placement(transformation(origin = {90, 30}, extent = {{-7, -7}, {7, 7}})));
+  Modelica.Thermal.HeatTransfer.Celsius.PrescribedTemperature outside "Außenluft" annotation(Placement(transformation(origin = {115, 30}, extent = {{10, -10}, {-10, 10}})));
+  Modelica.Thermal.HeatTransfer.Celsius.TemperatureSensor tt101 "Raumtemperatur in degC" annotation(Placement(transformation(origin = {80, 8}, extent = {{-8, -8}, {8, 8}})));
+  Fabelica.Interfaces.RealInput TIC101_SP(start = 22, min = 15, max = 28) "Sollwert der Raumtemperatur in degC" annotation(Placement(transformation(origin = {-65, 36}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealInput TA101(start = 0, min = -20, max = 20) "Außentemperatur in degC" annotation(Placement(transformation(origin = {135, 30}, extent = {{-2, -2}, {2, 2}}, rotation = 180)));
+  Fabelica.Interfaces.RealOutput TI101_PV "Raumtemperatur in degC" annotation(Placement(transformation(origin = {104, -8}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.BooleanOutput H101_ON "Heizung ein" annotation(Placement(transformation(origin = {-12, 52}, extent = {{-2, -2}, {2, 2}})));
+equation
+  connect(TIC101_SP, tic101.reference) annotation(Line(points = {{-65, 36}, {-52, 36}}, color = {37, 99, 235}));
+  connect(tic101.y, h101.u) annotation(Line(points = {{-29, 30}, {-21.6, 30}}, color = {124, 58, 237}, pattern = LinePattern.Dash));
+  connect(tic101.y, H101_ON) annotation(Line(points = {{-29, 30}, {-26, 30}, {-26, 52}, {-12, 52}}, color = {124, 58, 237}, pattern = LinePattern.Dash));
+  connect(h101.y, heat.Q_flow) annotation(Line(points = {{-3.2, 30}, {5, 30}}, color = {37, 99, 235}));
+  connect(heat.port, radiator.port) annotation(Line(points = {{25, 30}, {35, 30}, {35, 40}}, color = {220, 38, 38}, thickness = 1));
+  connect(radiator.port, transfer.port_a) annotation(Line(points = {{35, 40}, {35, 30}, {45, 30}}, color = {220, 38, 38}, thickness = 1));
+  connect(transfer.port_b, room.port) annotation(Line(points = {{59, 30}, {70, 30}, {70, 40}}, color = {220, 38, 38}, thickness = 1));
+  connect(room.port, wall.port_a) annotation(Line(points = {{70, 40}, {70, 30}, {83, 30}}, color = {220, 38, 38}, thickness = 1));
+  connect(wall.port_b, outside.port) annotation(Line(points = {{97, 30}, {105, 30}}, color = {220, 38, 38}, thickness = 1));
+  connect(TA101, outside.T) annotation(Line(points = {{135, 30}, {127, 30}}, color = {37, 99, 235}));
+  connect(room.port, tt101.port) annotation(Line(points = {{70, 40}, {70, 8}, {72, 8}}, color = {220, 38, 38}, thickness = 1));
+  connect(tt101.T, TI101_PV) annotation(Line(points = {{88, 8}, {94, 8}, {94, -8}, {104, -8}}, color = {37, 99, 235}));
+  connect(tt101.T, tic101.u) annotation(Line(points = {{88, 8}, {94, 8}, {94, -8}, {-60, -8}, {-60, 24}, {-52, 24}}, color = {37, 99, 235}));
+  annotation(experiment(StopTime = 14400, Interval = 5));
+end H101;

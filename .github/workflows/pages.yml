@@ -1,0 +1,43 @@
+# Die Seite bauen und prüfen; auf main auf GitHub Pages veröffentlichen.
+# (Die Modelle prüft scripts/check-models.sh lokal: fabelica läuft hier nicht.)
+name: Seite
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: mkdocs build --strict
+      - run: python3 scripts/check-docs.py site
+      - run: node scripts/check-math.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  # (ein privates Repository baut und prüft nur: GitHub Pages braucht es öffentlich. Ist es das,
+  # Settings › Pages › Source auf „GitHub Actions“ stellen, dann veröffentlicht main)
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

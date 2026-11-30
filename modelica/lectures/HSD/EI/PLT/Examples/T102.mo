@@ -1,0 +1,34 @@
+within lectures.HSD.EI.PLT.Examples;
+model T102 "Temperaturregelung T102 an einem Durchlauferhitzer: Wasser (20 degC) durch den elektrischen Erhitzer E102, die Messstelle TT102 und das Handventil HV102; der Temperaturfühler träge, ein PT2 mit T1 = 50 s und T2 = 7 s (Skript Instrumentierung); der PI-Regler TIC102 stellt die Heizleistung nach dem Messwert des Fühlers"
+  inner Modelica.Fluid.System system "Schwerkraft, Umgebung: für Modelica.Fluid" annotation(Placement(transformation(origin = {-100, 66}, extent = {{-4, -4}, {4, 4}})));
+  Fabelica.Process.Net.PressureBoundary supply(Pressure = 3, Temperature = 20, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Kaltwasser, 3 bar, 20 degC" annotation(Placement(transformation(origin = {-100, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.HeatExchangers.ElectricHeater e102(Volume = 0.01, TemperatureStart = 40, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Durchlauferhitzer: 10 l, bis 100 kW" annotation(Placement(transformation(origin = {-70, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.MeasuringPoint tm102(redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Messstelle am Austritt" annotation(Placement(transformation(origin = {-40, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Measurements.TemperatureIndicator ti102 "Wahre Temperatur am Austritt" annotation(Placement(transformation(origin = {-40, 58}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Blocks.Continuous.FirstOrder tt102a(T = 50, initType = Modelica.Blocks.Types.Init.SteadyState) "Fühler, erste Verzögerung: Schutzrohr, T1 = 50 s" annotation(Placement(transformation(origin = {-8, 62}, extent = {{-6, -6}, {6, 6}})));
+  Modelica.Blocks.Continuous.FirstOrder tt102b(T = 7, initType = Modelica.Blocks.Types.Init.SteadyState) "Fühler, zweite Verzögerung: Messelement, T2 = 7 s" annotation(Placement(transformation(origin = {12, 62}, extent = {{-6, -6}, {6, 6}})));
+  Modelica.Blocks.Continuous.LimPID tic102(controllerType = Modelica.Blocks.Types.SimpleController.PI, k = 5, Ti = 20, yMax = 100, yMin = 0, initType = Modelica.Blocks.Types.Init.InitialOutput, y_start = 41) "Temperaturregler: PI, sein Ausgang die Heizleistung in kW" annotation(Placement(transformation(origin = {-40, 90}, extent = {{-10, -10}, {10, 10}}, rotation = 180)));
+  Fabelica.Process.Valves.Valve hv102(Kvs = 2.5, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Handventil: stellt den Durchfluss" annotation(Placement(transformation(origin = {-5, 30}, extent = {{-10, -10}, {10, 10}})));
+  Fabelica.Process.Net.PressureBoundary drain(Pressure = 1, redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Abfluss, 1 bar" annotation(Placement(transformation(origin = {35, 30}, extent = {{10, -10}, {-10, 10}})));
+  Fabelica.Process.Net.NetMedium water(redeclare package Medium = Modelica.Media.Water.ConstantPropertyLiquidWater) "Wasser" annotation(Placement(transformation(origin = {17, 42}, extent = {{-6, -6}, {6, 6}})));
+  Fabelica.Interfaces.RealInput TIC102_SP(start = 40, min = 20, max = 80) "Sollwert der Austrittstemperatur in degC" annotation(Placement(transformation(origin = {-10, 90}, extent = {{-2, -2}, {2, 2}}, rotation = 180)));
+  Fabelica.Interfaces.RealInput HV102_Y(start = 50, min = 0, max = 100) "Stellung des Handventils in %: der Durchfluss" annotation(Placement(transformation(origin = {-5, 48}, extent = {{-2, -2}, {2, 2}}, rotation = -90)));
+  Fabelica.Interfaces.RealOutput TI102_PV "Messwert des Fühlers in degC: was das Leitsystem sieht" annotation(Placement(transformation(origin = {34, 62}, extent = {{-2, -2}, {2, 2}})));
+  Fabelica.Interfaces.RealOutput T102_TRUE "Wahre Temperatur am Austritt in degC" annotation(Placement(transformation(origin = {-16, 78}, extent = {{-2, -2}, {2, 2}})));
+equation
+  connect(supply.A, e102.A) annotation(Line(points = {{-90, 30}, {-80, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(e102.B, tm102.A) annotation(Line(points = {{-60, 30}, {-50, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(tm102.B, hv102.A) annotation(Line(points = {{-30, 30}, {-15, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(hv102.B, drain.A) annotation(Line(points = {{5, 30}, {25, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(water.A, drain.A) annotation(Line(points = {{17, 36}, {17, 30}, {25, 30}}, color = {168, 123, 0}, thickness = 1));
+  connect(tm102.Measure, ti102.Measure) annotation(Line(points = {{-40, 34}, {-40, 48}}, color = {37, 99, 235}));
+  connect(ti102.PV, tt102a.u) annotation(Line(points = {{-29, 62}, {-15.2, 62}}, color = {37, 99, 235}));
+  connect(tt102a.y, tt102b.u) annotation(Line(points = {{-1.4, 62}, {4.8, 62}}, color = {37, 99, 235}));
+  connect(tt102b.y, TI102_PV) annotation(Line(points = {{18.6, 62}, {34, 62}}, color = {37, 99, 235}));
+  connect(ti102.PV, T102_TRUE) annotation(Line(points = {{-29, 62}, {-24, 62}, {-24, 78}, {-16, 78}}, color = {37, 99, 235}), __fabelica(analysis = "out"));
+  connect(tt102b.y, tic102.u_m) annotation(Line(points = {{18.6, 62}, {24, 62}, {24, 110}, {-40, 110}, {-40, 102}}, color = {37, 99, 235}), __fabelica(analysis = "out"));
+  connect(TIC102_SP, tic102.u_s) annotation(Line(points = {{-10, 90}, {-28, 90}}, color = {37, 99, 235}));
+  connect(tic102.y, e102.Power) annotation(Line(points = {{-51, 90}, {-70, 90}, {-70, 40}}, color = {37, 99, 235}), __fabelica(analysis = "loop"));
+  connect(HV102_Y, hv102.Position) annotation(Line(points = {{-5, 48}, {-5, 38}}, color = {37, 99, 235}));
+  annotation(experiment(StopTime = 600, Interval = 0.2));
+end T102;
